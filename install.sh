@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-install_zsh=false
 case "${1:-}" in
-  --with-zsh) install_zsh=true; shift ;;
-  -h|--help) printf 'Usage: %s [--with-zsh]\n' "${0##*/}"; exit 0 ;;
+  --with-zsh) shift ;; # Older install commands already requested Zsh.
+  -h|--help) printf 'Usage: %s\n' "${0##*/}"; exit 0 ;;
 esac
 if (( $# )); then
-  printf 'Usage: %s [--with-zsh]\n' "${0##*/}" >&2
+  printf 'Usage: %s\n' "${0##*/}" >&2
   exit 2
 fi
 
@@ -21,11 +20,9 @@ shell_names=(.zshrc .zsh_aliases .zsh_funcs .antigenrc)
 for name in "${config_names[@]}"; do
   test -d "$repo_dir/config/$name"
 done
-if "$install_zsh"; then
-  for name in "${shell_names[@]}"; do
-    test -f "$repo_dir/shell/$name"
-  done
-fi
+for name in "${shell_names[@]}"; do
+  test -f "$repo_dir/shell/$name"
+done
 
 # Serialize runs for this home directory.
 exec 9<"$HOME"
@@ -76,8 +73,6 @@ install_config() {
 for name in "${config_names[@]}"; do
   install_config "$repo_dir/config/$name" "$config_dir/$name"
 done
-if "$install_zsh"; then
-  for name in "${shell_names[@]}"; do
-    install_config "$repo_dir/shell/$name" "$zsh_dir/$name"
-  done
-fi
+for name in "${shell_names[@]}"; do
+  install_config "$repo_dir/shell/$name" "$zsh_dir/$name"
+done

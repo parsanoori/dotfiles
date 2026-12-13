@@ -1,24 +1,18 @@
 # Dotfiles
 
-My Neovim and Hyprland setup for Linux, with matching Waybar, Kitty, and Hyprlock configs. The Zsh setup is optional.
+My Neovim, Hyprland, and Zsh setup for Linux, with matching Waybar, Kitty, and Hyprlock configs.
 
 ## Install from GitHub
 
-Run this block with Bash and Git installed. It downloads the latest `main` branch, installs the configs, and removes the temporary checkout.
+Run this command with Bash and Git installed. It downloads the latest `main` branch, installs the full setup, and removes the temporary checkout.
 
 ```bash
-(
-  set -e
-  checkout=$(mktemp -d)
-  trap 'rm -rf -- "$checkout"' EXIT
-  git clone --depth 1 https://github.com/parsanoori/dotfiles.git "$checkout"
-  bash "$checkout/install.sh"
-)
+bash -c 'set -e; checkout=$(mktemp -d); trap "rm -rf -- \"\$checkout\"" EXIT; git clone --depth 1 https://github.com/parsanoori/dotfiles.git "$checkout"; bash "$checkout/install.sh"'
 ```
 
-Add `--with-zsh` to the `bash "$checkout/install.sh"` line to include Zsh. From an existing checkout, run `bash install.sh` or `bash install.sh --with-zsh`.
+From an existing checkout, run `bash install.sh`.
 
-The installer uses standard Linux utilities, including `flock`, and runs as your user. Install the applications below with your distro's package manager. The installer copies configs to `${XDG_CONFIG_HOME:-$HOME/.config}` and, when requested, copies the Zsh files to `${ZDOTDIR:-$HOME}`. It skips identical copies and moves each differing config into a private `.dotfiles-backup.*` directory beside its original location. To restore a backup, move the installed copy aside and move the saved file or directory back to the original path printed by the installer. Rerun the same command to update.
+The installer uses standard Linux utilities, including `flock`, and runs as your user. Install the applications below with your distro's package manager. The installer copies app configs to `${XDG_CONFIG_HOME:-$HOME/.config}` and Zsh files to `${ZDOTDIR:-$HOME}`. It skips identical copies and moves each differing config into a private `.dotfiles-backup.*` directory beside its original location. To restore a backup, move the installed copy aside and move the saved file or directory back to the original path printed by the installer. Rerun the same command to update.
 
 ## Neovim
 
@@ -39,7 +33,7 @@ This setup targets **Hyprland 0.57.2** and uses `hyprland.lua`. It retains the D
 
 Hyprpaper loads the included `night.jpg` at startup. Hyprlock uses a solid background. Waybar's MPD and notification controls use [MPD](https://www.musicpd.org/) with its clients and [SwayNotificationCenter](https://github.com/ErikReider/SwayNotificationCenter), respectively.
 
-## Optional Zsh
+## Zsh
 
 The shell config can load [Antigen](https://github.com/zsh-users/antigen) from `~/antigen.zsh`, along with [Oh My Zsh](https://ohmyz.sh/), [Powerlevel10k](https://github.com/romkatv/powerlevel10k), [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions), [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting), [zsh-completions](https://github.com/zsh-users/zsh-completions), and [zsh-vi-mode](https://github.com/jeffreytse/zsh-vi-mode). It also picks up [nvm](https://github.com/nvm-sh/nvm) and [The Fuck](https://github.com/nvbn/thefuck) when available. The `download` helper uses [aria2](https://aria2.github.io/).
 
