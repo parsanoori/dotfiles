@@ -4,10 +4,10 @@ My Neovim, Hyprland, and Zsh setup for Linux, with matching Waybar, Kitty, and H
 
 ## Install from GitHub
 
-Run this command with Bash and Git installed. It downloads the latest `main` branch, installs the full setup, and removes the temporary checkout.
+Run this command with curl, Bash, and Git installed. It downloads the latest `main` branch, installs the full setup, and removes the temporary checkout.
 
 ```bash
-bash -c 'set -e; checkout=$(mktemp -d); trap "rm -rf -- \"\$checkout\"" EXIT; git clone --depth 1 https://github.com/parsanoori/dotfiles.git "$checkout"; bash "$checkout/install.sh"'
+curl -fsSL https://raw.githubusercontent.com/parsanoori/dotfiles/main/bootstrap.sh | bash
 ```
 
 From an existing checkout, run `bash install.sh`.
@@ -37,4 +37,12 @@ Hyprpaper loads the included `night.jpg` at startup. Hyprlock uses a solid backg
 
 The shell config can load [Antigen](https://github.com/zsh-users/antigen) from `~/antigen.zsh`, along with [Oh My Zsh](https://ohmyz.sh/), [Powerlevel10k](https://github.com/romkatv/powerlevel10k), [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions), [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting), [zsh-completions](https://github.com/zsh-users/zsh-completions), and [zsh-vi-mode](https://github.com/jeffreytse/zsh-vi-mode). It also picks up [nvm](https://github.com/nvm-sh/nvm) and [The Fuck](https://github.com/nvbn/thefuck) when available. The `download` helper uses [aria2](https://aria2.github.io/).
 
-Put private shell functions, credentials, and machine-specific settings in `${ZDOTDIR:-$HOME}/.zsh_local`, which Zsh sources if present. The existing `signin` helper stays in your original local shell file or its backup.
+Put private settings in `${ZDOTDIR:-$HOME}/.zsh_local`, which Zsh sources if present. Copy these placeholders there and replace them with your own values.
+
+```zsh
+SIGNIN_USERNAME='mock-user'
+SIGNIN_PASSWORD='mock-password'
+AIRPODS_MAC='00:00:00:00:00:00'
+```
+
+`signin` uses the original login address. Set `SIGNIN_URL` in `.zsh_local` to override it. `signin` and `airpods` stop while their placeholders are set. `ovpn` reads credentials from a local file and accepts `OVPN_AUTH_FILE` and `OVPN_REDIRECT_SCRIPT` overrides. `restart_dnsmasq`, `pyenv-brew-relink`, and `iterm` retain their macOS dependencies.
