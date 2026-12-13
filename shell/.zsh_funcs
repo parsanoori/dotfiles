@@ -31,3 +31,108 @@ download() {
         aria2c $1
     done
 }
+
+function signin {
+    local url=${SIGNIN_URL:-https://hotspot.sbu.ac.ir/login}
+    local username=${SIGNIN_USERNAME:-mock-user}
+    local password=${SIGNIN_PASSWORD:-mock-password}
+    local response
+
+    if [[ "$username" == mock-user || "$password" == mock-password ]]; then
+        print -u2 'Set SIGNIN_USERNAME and SIGNIN_PASSWORD in .zsh_local first.'
+        return 1
+    fi
+
+    response=$(printf '%s' "$password" |
+        curl -q --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --data-urlencode "username=$username" --data-urlencode 'password@-' -- "$url") || return
+    if [[ "$response" == *"You are logged in"* ]]; then
+        print 'You are logged in'
+    else
+        print -u2 'The sign-in response did not confirm a login.'
+        return 1
+    fi
+}
+
+function ovpn {
+    if [[ -z "${1:-}" ]]; then
+        print -u2 'Usage: ovpn <config> [socks proxy] [socks port] [white ip]'
+        return 1
+    fi
+
+    local proxy=${2:-127.0.0.1}
+    local port=${3:-10900}
+    local auth_file=${OVPN_AUTH_FILE:-"$HOME/.local/ovpn/pass.txt"}
+    local redirect_script=${OVPN_REDIRECT_SCRIPT:-"$HOME/.local/ovpn/ovpn_redirect.sh"}
+    if [[ -n "${2:-}" ]]; then
+        if [[ -z "${3:-}" ]]; then
+            print -u2 'Set a SOCKS port when providing a proxy.'
+            return 1
+        fi
+        auth_file=${OVPN_AUTH_FILE:-"$HOME/.local/pass.txt"}
+        if [[ -n "${4:-}" ]]; then
+            print -r -- "$4" > /tmp/white_ip.txt || return
+        fi
+    fi
+
+    sudo openvpn --config "$1" --socks-proxy "$proxy" "$port" \
+        --auth-user-pass "$auth_file" --up "$redirect_script" --down "$redirect_script" \
+        --route-noexec --script-security 5
+}
+
+function restart_dnsmasq {
+    local plist=${DNSMASQ_PLIST:-/Library/LaunchDaemons/dnsmasq.plist}
+    sudo launchctl unload -w "$plist" && sudo launchctl load -w "$plist"
+}
+
+function pyenv-brew-relink {
+    local cellar versions link python_dir
+    cellar=$(brew --cellar) || return
+    versions=${PYENV_ROOT:-"$HOME/.pyenv"}/versions
+    local -a python_dirs=("$cellar"/python@*/*(/N))
+    if (( ! ${#python_dirs} )); then
+        print -u2 'No versioned Homebrew Python installations found.'
+        return 1
+    fi
+
+    mkdir -p -- "$versions" || return
+    for link in "$versions"/*-brew(@N); do
+        rm -- "$link" || return
+    done
+    for python_dir in "${python_dirs[@]}"; do
+        ln -s -- "$python_dir" "$versions/${python_dir:t}-brew" || return
+    done
+    pyenv rehash
+}
+
+function iterm {
+    open -a iTerm "$PWD"
+}
+
+function airpods {
+    local mac=${AIRPODS_MAC:-00:00:00:00:00:00}
+    local attempt
+    if [[ "$mac" == 00:00:00:00:00:00 ]]; then
+        print -u2 'Set AIRPODS_MAC in .zsh_local first.'
+        return 1
+    fi
+
+    if bluetoothctl info "$mac" 2>/dev/null | grep -q 'Connected: yes'; then
+        print 'AirPods already connected'
+        return 0
+    fi
+
+    bluetoothctl power on >/dev/null 2>&1 || return
+    for attempt in {1..5}; do
+        print "Connecting to AirPods (attempt $attempt/5)..."
+        bluetoothctl --timeout 15 connect "$mac"
+        if bluetoothctl info "$mac" 2>/dev/null | grep -q 'Connected: yes'; then
+            print 'AirPods connected'
+            return 0
+        fi
+        sleep 2
+    done
+
+    print -u2 'Failed to connect to AirPods after 5 attempts.'
+    return 1
+}
