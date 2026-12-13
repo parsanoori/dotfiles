@@ -1,0 +1,33 @@
+function mkcd {
+    mkdir -p $1 && cd $1
+}
+
+function human {
+    echo "The file size is: $(numfmt --to=iec --format "%8.4f" $1)"
+}
+
+
+function getfs {
+    response=$(curl -sI $1)
+    length_line=$(echo $response | grep -i Content-Length)
+    if [ -z "$length_line" ]; then
+        echo "content-length not found"
+        return 1
+    fi
+    length=$(echo $length_line | awk '{printf $2}' | sed 's/\r//g')
+    human $length
+}
+
+
+rad() {
+  "$@" > /dev/null 2>&1 & disown
+}
+
+download() {
+    # this function downloads until success
+    aria2c $1
+    while [ $? -ne 0 ]; do
+        sleep 2
+        aria2c $1
+    done
+}

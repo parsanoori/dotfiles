@@ -1,0 +1,16 @@
+# Local shell configuration and credentials
+.zsh_local
+.zsh_history
+*.zwc
+.env
+.env.*
+*.pem
+*.key
+.aws/
+.ssh/
+.netrc
+.claude/
+
+# Installer files
+.dotfiles-backup.*
+.dotfiles-stage.*

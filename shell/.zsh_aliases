@@ -1,0 +1,6 @@
+alias lh='ls -lh'
+alias lah='ls -lah'
+alias p="python3"
+alias python="python3"
+alias res='docker compose down ; docker compose up -d ; docker compose logs --tail 0 -f'
+alias gl='git log --graph --all --pretty=format:"%C(yellow)%h%Creset %C(auto)%d%Creset %C(blue)%an%Creset %Cgreen%ad%Creset %s" --date=short'
