@@ -3,7 +3,10 @@ function mkcd {
 }
 
 function human {
-    echo "The file size is: $(numfmt --to=iec --format "%8.4f" $1)"
+    local formatter=numfmt size
+    if (( ! $+commands[numfmt] )); then formatter=gnumfmt; fi
+    size=$("$formatter" --to=iec --format "%8.4f" "$1") || return
+    echo "The file size is: $size"
 }
 
 
@@ -110,13 +113,8 @@ function iterm {
 }
 
 function airpods {
-    local mac=${AIRPODS_MAC:-00:00:00:00:00:00}
+    local mac=${AIRPODS_MAC:-68:3E:C0:CF:72:B3}
     local attempt
-    if [[ "$mac" == 00:00:00:00:00:00 ]]; then
-        print -u2 'Set AIRPODS_MAC in .zsh_local first.'
-        return 1
-    fi
-
     if bluetoothctl info "$mac" 2>/dev/null | grep -q 'Connected: yes'; then
         print 'AirPods already connected'
         return 0

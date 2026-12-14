@@ -1,23 +1,33 @@
-source $HOME/antigen.zsh
+source "$HOME/antigen.zsh" || return
 
 # Load the oh-my-zsh's library.
-antigen use oh-my-zsh
+antigen use oh-my-zsh || return
 
 # Bundles from the default repo (robbyrussell's oh-my-zsh).
-antigen bundle git
-antigen bundle heroku
-antigen bundle pip
-antigen bundle lein
-antigen bundle command-not-found
+antigen bundle git || return
+antigen bundle heroku || return
+antigen bundle pip || return
+antigen bundle lein || return
+antigen bundle command-not-found || return
 
-antigen bundle zsh-users/zsh-autosuggestions
-antigen bundle zsh-users/zsh-syntax-highlighting
-antigen bundle zsh-users/zsh-completions
+antigen bundle zsh-users/zsh-autosuggestions || return
+antigen bundle zsh-users/zsh-syntax-highlighting || return
+antigen bundle zsh-users/zsh-completions || return
 
 # zsh vi mode
-antigen bundle jeffreytse/zsh-vi-mode
+antigen bundle jeffreytse/zsh-vi-mode || return
 
-antigen theme romkatv/powerlevel10k
+dotfiles_p10k_theme=${HOMEBREW_PREFIX:-/usr}/share/powerlevel10k/powerlevel10k.zsh-theme
+if [[ ! -r "$dotfiles_p10k_theme" && -r /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme ]]; then
+    dotfiles_p10k_theme=/usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
+fi
+if [[ ! -r "$dotfiles_p10k_theme" ]]; then
+    antigen theme romkatv/powerlevel10k || return
+fi
 
 # Tell Antigen that you're done.
-antigen apply
+antigen apply || return
+if [[ -o interactive && -r "$dotfiles_p10k_theme" ]]; then
+    source "$dotfiles_p10k_theme"
+fi
+unset dotfiles_p10k_theme
