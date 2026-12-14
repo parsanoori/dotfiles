@@ -6,21 +6,7 @@ vim.pack.add({
 
 require("mason").setup()
 
-require("mason-lspconfig").setup({
-	ensure_installed = { "lua_ls", "gopls", "rust_analyzer" },
-})
-
-local lspconfig = require("lspconfig")
-
-local lsp_defaults = lspconfig.util.default_config
-
-lsp_defaults.capabilities =
-	vim.tbl_deep_extend("force", lsp_defaults.capabilities, require("cmp_nvim_lsp").default_capabilities())
-
--- New API: enable servers by name
-vim.lsp.enable("lua_ls")
-vim.lsp.enable("gopls")
-vim.lsp.enable("rust-analyzer")
+require("mason-lspconfig").setup()
 
 -- Per-server config via vim.lsp.config
 vim.lsp.config("lua_ls", {
@@ -39,8 +25,10 @@ vim.lsp.config("lua_ls", {
 
 local capabilities = require("cmp_nvim_lsp").default_capabilities()
 vim.lsp.config("*", {
-	capabilities = vim.tbl_deep_extend("force", {}, capabilities),
+	capabilities = capabilities,
 })
+
+vim.lsp.enable({ "lua_ls", "gopls", "rust_analyzer" })
 
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("UserLspConfig", {}),

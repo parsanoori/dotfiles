@@ -4,19 +4,31 @@ My Neovim, Hyprland, and Zsh setup for Linux, with matching Waybar, Kitty, and H
 
 ## Install from GitHub
 
-Run this command with curl, Bash, and Git installed. It downloads the latest `main` branch, installs the full setup, and removes the temporary checkout.
+Run this in a terminal with curl, Bash, and tar available.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/parsanoori/dotfiles/main/bootstrap.sh | bash
 ```
 
-From an existing checkout, run `bash install.sh`.
+| Platform | Default components | Package manager |
+| --- | --- | --- |
+| Manjaro and other Arch-based distributions | Zsh, Neovim, Hyprland | Pacman |
+| macOS | Zsh, Neovim | Homebrew |
 
-The installer uses standard Linux utilities, including `flock`, and runs as your user. Install the applications below with your distro's package manager. The installer copies app configs to `${XDG_CONFIG_HOME:-$HOME/.config}` and Zsh files to `${ZDOTDIR:-$HOME}`. It skips identical copies and moves each differing config into a private `.dotfiles-backup.*` directory beside its original location. To restore a backup, move the installed copy aside and move the saved file or directory back to the original path printed by the installer. Rerun the same command to update.
+Pass component flags to install only the ones you name. Combine `--zsh`, `--neovim`, and `--hyprland` as needed. Add `--dry-run` to print the platform and selection without installing anything.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/parsanoori/dotfiles/main/bootstrap.sh | bash -s -- --zsh
+bash install.sh --neovim --hyprland  # From an existing checkout
+```
+
+The installer runs as your user and installs selected packages, shell bundles, and Neovim plugins and parsers before copying the configs. On Arch-based systems, missing packages trigger `sudo pacman -Syu --needed`, which can also upgrade the system. On macOS, the installer sets up Homebrew if needed and uses it for packages such as Neovim, Zsh, Powerlevel10k, and iTerm2. Package installation can prompt for approval. [Arch package maintenance](https://wiki.archlinux.org/title/System_maintenance#Partial_upgrades_are_unsupported) · [Homebrew installation requirements](https://docs.brew.sh/Installation)
+
+App configs go to `${XDG_CONFIG_HOME:-$HOME/.config}` and Zsh files to `${ZDOTDIR:-$HOME}`. The installer skips identical copies and moves each differing config into a private `.dotfiles-backup.*` directory beside its original location. To restore a backup, move the installed copy aside and move the saved file or directory back to the original path printed by the installer. Rerun the same command to update.
 
 ## Neovim
 
-Use **Neovim 0.12** with Git and network access on first launch. The built-in `vim.pack` installs plugins using the checked-in lockfile. Mason manages Lua, Go, and Rust language servers. Install `ripgrep` for Telescope live grep and `wl-clipboard` for clipboard integration on Wayland. Conform uses the formatters available on your PATH, including StyLua, Prettier or prettierd, rustfmt, isort, and Black.
+Use **Neovim 0.12** or newer. The installer uses the checked-in `vim.pack` lockfile and sets up Lua, Go, and Rust language servers through the system package manager. Mason is available for additional tools. The installer also supplies ripgrep for Telescope live grep, clipboard tools on Linux, and the formatters used by Conform.
 
 - Editor and search · [Neovim](https://neovim.io/), [Telescope](https://github.com/nvim-telescope/telescope.nvim), [Telescope fzf-native](https://github.com/nvim-telescope/telescope-fzf-native.nvim), [Plenary](https://github.com/nvim-lua/plenary.nvim)
 - Language tools · [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig), [Mason](https://github.com/mason-org/mason.nvim), [mason-lspconfig](https://github.com/mason-org/mason-lspconfig.nvim), [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter), [Conform](https://github.com/stevearc/conform.nvim)
@@ -42,7 +54,6 @@ Put private settings in `${ZDOTDIR:-$HOME}/.zsh_local`, which Zsh sources if pre
 ```zsh
 SIGNIN_USERNAME='mock-user'
 SIGNIN_PASSWORD='mock-password'
-AIRPODS_MAC='00:00:00:00:00:00'
 ```
 
-`signin` uses the original login address. Set `SIGNIN_URL` in `.zsh_local` to override it. `signin` and `airpods` stop while their placeholders are set. `ovpn` reads credentials from a local file and accepts `OVPN_AUTH_FILE` and `OVPN_REDIRECT_SCRIPT` overrides. `restart_dnsmasq`, `pyenv-brew-relink`, and `iterm` retain their macOS dependencies.
+`signin` uses the original login address and stops while mock credentials are set. Use `SIGNIN_URL` to override the address. The Linux `airpods` helper uses my Bluetooth address by default and accepts an `AIRPODS_MAC` override. `ovpn` reads credentials from a local file and accepts `OVPN_AUTH_FILE` and `OVPN_REDIRECT_SCRIPT` overrides. The macOS helpers use your local dnsmasq service and versioned Homebrew Python installations.

@@ -1,16 +1,11 @@
 vim.pack.add({ "https://github.com/nvim-treesitter/nvim-treesitter" })
 
-require("nvim-treesitter").setup({
-	-- A list of parser names, or "all"
-	ensure_installed = { "c++", "c", "lua", "rust", "gopls", "vim", "html" },
-
-	-- Install parsers synchronously (only applied to `ensure_installed`)
-	sync_install = false,
-	auto_install = true,
-	highlight = {
-		enable = true,
-	},
-	indent = {
-		enable = true,
-	},
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = { "cpp", "c", "lua", "rust", "go", "vim", "html" },
+	callback = function(event)
+		local started = pcall(vim.treesitter.start, event.buf)
+		if started then
+			vim.bo[event.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+		end
+	end,
 })
